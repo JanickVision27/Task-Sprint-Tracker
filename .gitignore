@@ -1,0 +1,7 @@
+
+# Terraform ignores (Every subfolder)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
