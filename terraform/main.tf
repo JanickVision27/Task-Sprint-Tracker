@@ -1,7 +1,7 @@
-# 1. Automatically find the latest official Ubuntu 24.04 LTS AMI in Sydney
+# 1. Fetch latest Ubuntu 24.04 AMI
 data "aws_ami" "ubuntu" {
   most_recent = true
-  owners      = ["099720109477"] # Canonical (the official creator of Ubuntu)
+  owners      = ["099720109477"] # Canonical
 
   filter {
     name   = "name"
@@ -14,12 +14,23 @@ data "aws_ami" "ubuntu" {
   }
 }
 
-# 2. The Security Group (Firewall Bouncer)
+# 2. Register SSH Key Pair with AWS
+resource "aws_key_pair" "deployer" {
+  key_name   = "${var.project_name}-key"
+  public_key = file("~/.ssh/task-sprint-key.pub")
+
+  tags = {
+    Name        = "${var.project_name}-key"
+    Environment = var.environment
+  }
+}
+
+# 3. Security Group (Firewall)
 resource "aws_security_group" "backend_sg" {
   name        = "${var.project_name}-${var.environment}-backend-sg"
   description = "Security group for Spring Boot backend"
 
-  # INBOUND: Open Port 8080 so users/browsers can reach the API
+  # Port 8080: For web traffic to our Spring Boot App
   ingress {
     description = "Allow Spring Boot application traffic"
     from_port   = 8080
@@ -28,7 +39,16 @@ resource "aws_security_group" "backend_sg" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  # OUTBOUND: Allow server to download packages and connect to Neon Database
+  # Port 22: For SSH Admin maintenance access
+  ingress {
+    description = "Allow SSH maintenance access"
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  # Outbound: Allow all egress (to talk to Neon DB & download updates)
   egress {
     description = "Allow all outbound traffic"
     from_port   = 0
@@ -43,13 +63,12 @@ resource "aws_security_group" "backend_sg" {
   }
 }
 
-
-# 3. The EC2 Virtual Server
+# 4. EC2 Instance
 resource "aws_instance" "backend_server" {
   ami                    = data.aws_ami.ubuntu.id
   instance_type          = var.instance_type
   vpc_security_group_ids = [aws_security_group.backend_sg.id]
-
+  key_name               = aws_key_pair.deployer.key_name
   tags = {
     Name        = "${var.project_name}-backend"
     Environment = var.environment
