@@ -12,3 +12,13 @@ output "security_group_id" {
   description = "The ID of the security group attached to the backend"
   value       = aws_security_group.backend_sg.id
 }
+
+output "frontend_bucket_name" {
+  description = "The name of the S3 bucket hosting the frontend"
+  value       = aws_s3_bucket.frontend.id
+}
+
+output "frontend_website_url" {
+  description = "The public website URL of the React frontend on S3"
+  value       = "http://${aws_s3_bucket_website_configuration.frontend.website_endpoint}"
+}
