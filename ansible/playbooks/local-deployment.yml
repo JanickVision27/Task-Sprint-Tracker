@@ -1,0 +1,18 @@
+---
+- name: Practice local application deployment
+  hosts: localhost
+  connection: local
+  become: false # do not use sudo for local deployment
+
+  tasks:
+    - name: Create application directory
+      ansible.builtin.file:
+        path: /tmp/task-sprint-tracker
+        state: directory
+        mode: '0755' # set directory permissions to 755
+    
+    - name: Copy application artifiact
+      ansible.builtin.copy:
+        src: ../artifacts/app.txt
+        dest: /tmp/task-sprint-tracker/app.txt
+        mode: '0644' # set file permissions to 644
