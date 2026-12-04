@@ -1,0 +1,15 @@
+---
+- name: Check local linux machine
+  hosts: localhost
+  connection: local
+  become: false
+
+  tasks:
+    - name: Display Linux information
+      ansible.builtin.command: uname -a
+    
+    - name: Display available memory
+      ansible.builtin.command: free -h
+
+    - name: Display disk space
+      ansible.builtin.command: df -h

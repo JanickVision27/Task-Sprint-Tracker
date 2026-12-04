@@ -1,0 +1,17 @@
+---
+- name: Prepare application server
+  hosts: localhost
+  connection: local
+  become: false
+
+  tasks:
+    - name: Install required packages
+      ansible.builtin.command: java -version
+      register: java_check # stores java version output in a variable
+      changed_when: false # if java is already installed, don't mark the task as changed
+      failed_when: false # if java is not installed, don't fail the playbook
+
+    - name: Display Java version
+      ansible.builtin.debug:
+        var: java_check.stderr # display the output of the java version command
+
