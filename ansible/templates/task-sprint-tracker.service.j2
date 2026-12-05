@@ -1,0 +1,13 @@
+[Unit]
+Description=Task Sprint Tracker Spring Boot Application
+After=network.target
+
+[Service]
+User={{ app_user }}
+WorkingDirectory={{ app_directory }}
+ExecStart=/usr/bin/java -jar {{ app_directory }}/app.jar
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

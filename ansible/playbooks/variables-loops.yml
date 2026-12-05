@@ -1,0 +1,24 @@
+---
+- name: Practice variables and loops
+  hosts: localhost
+  connection: local
+
+  vars:
+    app_name: task-sprint-tracker
+    app_directory: /tmp/task-sprint-tracker
+    directories:
+      - logs
+      - config
+      - releases
+  
+  tasks:
+    - name: Display application information
+      ansible.builtin.debug:
+        msg: "Application Name: {{ app_name }}"
+    
+    - name: Create application directories
+      ansible.builtin.file:
+        path: "{{ app_directory }}/{{ item }}"
+        state: directory
+        mode: '0755'
+      loop: "{{ directories }}"
